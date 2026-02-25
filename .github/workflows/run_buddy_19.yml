@@ -1,0 +1,62 @@
+name: Buddy Bot 19
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      loops:
+        description: 'Number of accounts to create'
+        required: true
+        default: '1'
+  schedule:
+    - cron: '*/10 * * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Setup Environment
+        run: |
+          chmod +x setup_action.sh
+          bash setup_action.sh
+
+      - name: Run Buddy Bot
+        env:
+          PYTHONUNBUFFERED: 1
+        run: |
+          Xvfb :99 -screen 0 1920x1080x24 &
+          export DISPLAY=:99
+          sleep 3
+          sudo env DISPLAY=:99 PYTHONUNBUFFERED=1 $(which python) -u main.py -v -l ${{ github.event.inputs.loops || '1' }}
+
+      - name: Commit and Push Accounts
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          if [ -f "data/accounts.json" ]; then
+            git add data/accounts.json
+            if ! git diff --staged --quiet; then
+              git commit -m "Auto-update accounts [bot 19] [skip ci]"
+              for i in {1..10}; do
+                git pull --rebase origin main
+                git push origin main && exit 0 || sleep $((RANDOM % 10 + 2))
+              done
+            else
+              echo "No new accounts created."
+            fi
+          fi

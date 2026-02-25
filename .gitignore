@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.log
+
+# Virtual environments
+venv/
+env/
+.env
+.venv/
+
+# Secrets & credentials — NEVER commit these
+github_tokens.json
+
+# Data (accounts saved locally, not in remote repos)
+data/accounts.json
+data/failed_vpns.txt
+data/recent_vpns.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Temp files from deploy script
+generate_workflows.py
